@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBR1000RR SC59 – 3D-Wartungshandbuch</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: präzise Werkstatt, ruhig, technisch – wie ein guter CAD-Viewer.
+   IDEA: das Werkstatthandbuch als Explosionszeichnung, die man in die Hand nimmt.
+   PICTURE: das Motorrad selbst im dunklen Ansichtsfenster, drehbar, zerlegbar.
+   COLOUR and TYPE: Graphit-Ansicht, helles Papier für Daten, Rennrot als einziger Akzent; Barlow Condensed wie Handbuch-Überschriften.
+   LAYOUT: Baum links, Modell Mitte, Datenblatt rechts; schmal gestapelt: Modell, Steuerung, Datenblatt. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#101215);--paper:light-dark(#ffffff,#181b1f);--ink:light-dark(#16181b,#e9ebee);--mute:light-dark(#5d646d,#9aa2ac);--line:light-dark(#d9dde2,#2a2f35);--red:#d0142c;--red2:light-dark(#b0101f,#ff5a6a);--vp:#14171b;--chip:light-dark(#f1f3f5,#22262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.mark{width:34px;height:34px;border-radius:8px;background:var(--red);display:grid;place-items:center;color:#fff;font:700 15px "Barlow Condensed"}
+.top h1{font-size:24px;font-weight:700}
+.top p{margin:0;color:var(--mute);font-size:13px}
+.search{margin-left:auto;position:relative;width:min(360px,40vw)}
+.search input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--chip);padding:0 12px;font-size:16px}
+.search input:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.hits{position:absolute;top:44px;left:0;right:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px #0003;z-index:30;max-height:60vh;overflow:auto;display:none}
+.hits button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
+.hits button:hover{background:var(--chip)}.hits small{color:var(--mute);display:block}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr) 400px;height:calc(100vh - 61px)}
+#tree{background:var(--paper);border-right:1px solid var(--line);overflow:auto;padding:10px 8px 20px}
+#tree h3{font-size:13px;color:var(--mute);font-weight:600;padding:4px 8px 8px;font-family:Barlow}
+.asm{margin-bottom:2px}
+.asm>div{display:flex;align-items:center;border-radius:8px}
+.asm>div:hover{background:var(--chip)}
+.asm .nm{flex:1;text-align:left;border:0;background:none;padding:8px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:38px}
+.asm .tw{border:0;background:none;width:30px;height:38px;cursor:pointer;color:var(--mute)}
+.asm .eye{border:0;background:none;width:34px;height:38px;cursor:pointer;color:var(--mute);font-size:13px}
+.asm.off .nm{opacity:.45}
+.asm ul{list-style:none;margin:0 0 6px;padding:0 0 0 30px;display:none}
+.asm.open ul{display:block}
+.asm li button{width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--mute)}
+.asm li button:hover{background:var(--chip);color:var(--ink)}
+.sel>div,.asm li button.sel{background:color-mix(in srgb,var(--red) 14%,transparent)!important;color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--red);flex:none}
+.view{position:relative;background:radial-gradient(120% 90% at 50% 35%,#f7f8f9 0%,#e3e6e9 55%,#c2c7cd 100%);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.tb{position:absolute;display:flex;gap:6px;flex-wrap:wrap;z-index:5}
+.tb.t1{top:12px;left:12px;right:12px}
+.tb button,.ctl button{height:36px;padding:0 12px;border-radius:9px;border:1px solid #ffffff22;background:#1c2026cc;color:#e8eaed;cursor:pointer;backdrop-filter:blur(6px);font-size:14px}
+.tb button:hover,.ctl button:hover{background:#2a3038}
+.tb button.on,.ctl button.on{background:var(--red);border-color:var(--red)}
+.ctl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5;background:#15181ccc;border:1px solid #ffffff1a;border-radius:12px;padding:8px 10px;color:#e8eaed;backdrop-filter:blur(8px)}
+.ctl label{font:600 15px "Barlow Condensed";letter-spacing:.2px}
+.ctl input[type=range]{flex:1 1 160px;accent-color:var(--red);height:36px}
+.ctl .seg{display:flex;border:1px solid #ffffff22;border-radius:9px;overflow:hidden}
+.ctl .seg button{border:0;border-radius:0;backdrop-filter:none}
+.hint{position:absolute;bottom:72px;left:14px;color:#4b525b;font-size:13px;z-index:4;pointer-events:none}
+.legend{position:absolute;right:12px;bottom:72px;z-index:4;background:#15181ccc;border:1px solid #ffffff1a;border-radius:10px;padding:8px 10px;color:#d8dce1;font-size:12.5px;display:none}
+.legend.show{display:block}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#tip{position:absolute;pointer-events:none;z-index:8;background:#0e1013f0;color:#fff;border:1px solid #ffffff22;border-radius:8px;padding:6px 9px;font-size:13px;display:none;max-width:260px}
+#tip b{font-weight:600}#tip span{color:#ff8b96;font:600 15px "Barlow Condensed";margin-left:6px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#c9ced5;z-index:9;font:600 18px "Barlow Condensed";text-align:center;padding:20px}
+#info{background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{flex:1 0 auto;height:44px;border:0;background:none;cursor:pointer;font:600 16px "Barlow Condensed";color:var(--mute);border-bottom:3px solid transparent;padding:0 12px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
+#pane{overflow:auto;padding:16px 18px 40px;flex:1}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:4px}
+#pane h2{font-size:32px;font-weight:700;margin-bottom:8px}
+#pane h3{font-size:19px;font-weight:600;margin:22px 0 8px}
+.lead{margin:0 0 6px;color:var(--ink)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv td,.kv th{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.kv th{font-weight:600;color:var(--mute);font-size:12.5px}
+.kv td:first-child{color:var(--mute);width:46%}
+.kv td.n{white-space:nowrap}
+.tq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;cursor:pointer;background:var(--paper)}
+.tq:hover{border-color:var(--red)}
+.tq.hl{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
+.tq .nm{font-weight:600}
+.tq .nm small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.tq .nmv{text-align:right;font:700 26px/1 "Barlow Condensed";color:var(--red2);white-space:nowrap}
+.tq .nmv small{display:block;font:500 12px Barlow;color:var(--mute);margin-top:3px}
+.tq .tg{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.b{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--chip);color:var(--ink);white-space:nowrap}
+.b.aloc{background:#d0142c;color:#fff}.b.loc{background:#1f6fd1;color:#fff}.b.unut{background:#e0a21a;color:#1a1a1a}.b.oil{background:#3f8f5a;color:#fff}.b.ang{background:#7b4fd1;color:#fff}.b.ct{background:#6b737d;color:#fff}
+.note{border-left:3px solid var(--red);padding:6px 10px;margin:8px 0;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--chip);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font:700 24px/1.1 "Barlow Condensed"}
+.stat span{font-size:12.5px;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.chips button{height:34px;border-radius:20px;border:1px solid var(--line);background:var(--chip);padding:0 12px;cursor:pointer;font-size:13.5px}
+.chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filt{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--chip);padding:0 12px;font-size:16px}
+.grp{font:600 15px "Barlow Condensed";color:var(--mute);margin:18px 0 6px;display:flex;justify-content:space-between}
+.plan td.c{text-align:center;font-weight:700;width:30px;padding:6px 2px}
+.plan td.c.A{color:var(--red2)}
+.plan tr.go{cursor:pointer}.plan tr.go:hover td{background:var(--chip)}
+.foot{font-size:12.5px;color:var(--mute);margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.lnk{border:0;background:none;color:var(--red2);cursor:pointer;padding:0;font-weight:600;text-decoration:underline}
+pre,.scroll{overflow-x:auto}
+:is(#stepbar,#partbar){position:absolute;left:12px;right:12px;top:58px;z-index:6;display:flex;gap:8px;align-items:center;background:#15181ce6;border:1px solid #ffffff1f;border-radius:12px;padding:6px;color:#e8eaed;backdrop-filter:blur(8px)}
+:is(#stepbar,#partbar)[hidden]{display:none}
+:is(#stepbar,#partbar) button{height:40px;min-width:44px;border-radius:9px;border:1px solid #ffffff22;background:#262b32;color:#fff;cursor:pointer;font-size:15px}
+:is(#stepbar,#partbar) button:hover{background:var(--red)}:is(#stepbar,#partbar) .bk{padding:0 12px;font-size:13.5px}
+:is(#stepbar,#partbar) .sb{flex:1;min-width:0;padding:0 4px}:is(#stepbar,#partbar) small{display:block;color:#ff8b96;font:600 13px "Barlow Condensed";letter-spacing:.3px;text-transform:uppercase}:is(#stepbar,#partbar) b{display:block;font:600 18px/1.15 "Barlow Condensed";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb .ctl,.jb #bBolts,.jb #bXray,.jb #bGhost,.jb .hint,.wb .tb button[data-v],.wb #bBolts,.wb #bXray,.wb #bGhost,.wb .seg,.wb #partbar{display:none}
+#partbar small{color:#8fc2ff}
+.step{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:6px 0 12px;background:var(--paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 14%,transparent)}
+.step .ph{font:600 13px "Barlow Condensed";color:var(--red2);text-transform:uppercase;letter-spacing:.4px}
+.step h3{margin:2px 0 6px!important}
+.step p{margin:0 0 8px}
+.nav2{display:flex;gap:8px;margin:4px 0 6px}.nav2 button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600}.nav2 button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.tool{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--line)}.tool code{font:600 13px ui-monospace,monospace;white-space:nowrap;color:var(--mute)}
+ol.steps{list-style:none;margin:0;padding:0}ol.steps li button{width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;font-size:14px}ol.steps li button:hover{background:var(--chip)}ol.steps li button.cur{background:color-mix(in srgb,var(--red) 14%,transparent)}ol.steps li button.done{color:var(--mute)}ol.steps .no{font:700 15px "Barlow Condensed";color:var(--mute)}ol.steps .pg{font-size:12px;color:var(--mute)}
+.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--paper)}.fold summary{cursor:pointer;padding:10px 12px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary::after{content:'+';font:600 20px/1 "Barlow Condensed";color:var(--red2);order:3}.fold[open] summary::after{content:'–'}.fold summary span{margin-left:auto;color:var(--mute);font-weight:400;font-size:13px}.fold>:not(summary){margin:0 12px 10px}.fold>table{width:calc(100% - 24px)}
+.ls{margin:0;padding-left:20px}.ls li{margin-bottom:4px}.flow{padding-left:20px;margin:0}.flow li{margin-bottom:10px}.flow span{display:block;color:var(--mute);font-size:14px}
+.big{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}.big button{border:0;border-radius:14px;background:var(--red);color:#fff;text-align:left;padding:14px;cursor:pointer}.big button+button{background:#23282f}.big b{display:block;font:700 21px/1.1 "Barlow Condensed"}.big span{font-size:13px;opacity:.9}
+button.stat{text-align:left;border:0;cursor:pointer}button.stat:hover{box-shadow:inset 0 0 0 1px var(--red)}button.stat b{font-size:19px}
+ol.steps small{display:block;color:var(--mute);font-size:12.5px}.toc li{border-bottom:1px solid var(--line)}.toc .no{color:var(--red2)!important;font-size:18px!important}.toc button{border-radius:0!important}.chno{font:600 15px "Barlow Condensed";color:var(--red2);text-transform:uppercase;letter-spacing:.4px}.pg{color:var(--mute);font-size:13px}
+.mini{font:700 20px "Barlow Condensed";color:var(--red2)}
+@media(max-width:1180px){.app{grid-template-columns:220px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:auto}
+ .view{height:72vh;min-height:460px}#tree{height:72vh}#info{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);min-height:60vh}}
+@media(max-width:700px){:is(#stepbar,#partbar){flex-wrap:wrap}:is(#stepbar,#partbar) .sb{order:-1;flex:1 0 100%}:is(#stepbar,#partbar) .sb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#sPrev,#sNext,#pPrev,#pNext){flex:1}.jb #stepbar{top:auto;bottom:12px}#partbar{top:104px}.app{display:flex;flex-direction:column}.view{height:68vh;min-height:420px;order:1}#tree{order:3;height:auto;max-height:none}#info{order:2}
+ .top{flex-wrap:wrap}.search{width:100%;margin-left:0}.top h1{font-size:21px}.legend{display:none!important}.hint{display:none}
+ .tb button{padding:0 9px;font-size:13px}.ctl{gap:6px}
+ table.stack{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="top">
+  <div class="mark">RR</div>
+  <div><h1>CBR1000RR · SC59 · 3D-Wartungshandbuch</h1><p>Baujahr ab 2008 mit ABS · Werte aus dem Werkstatthandbuch (Ausgabe Dezember 2007)</p></div>
+  <div class="search"><input id="q" type="search" placeholder="Arbeit, Teil oder Schraube suchen, z. B. „Kupplung“" autocomplete="off" aria-label="Suche"><div class="hits" id="hits"></div></div>
+</header>
+<main class="app">
+  <aside id="tree"><h3>Baugruppen</h3><div id="asmList"></div></aside>
+  <section class="view" id="view">
+    <canvas id="c"></canvas>
+    <div id="load">3D-Modell wird geladen …</div>
+    <div class="tb t1">
+      <button data-v="iso">3D</button><button data-v="right">Rechts</button><button data-v="left">Links</button><button data-v="front">Vorn</button><button data-v="top">Oben</button>
+      <button id="bBolts" title="Schrauben mit Anzugsmoment einblenden">Schrauben</button><button id="bXray">Röntgen</button><button id="bGhost" class="on" title="Umriss des Motorrads hinter Einzelteil oder Baugruppe">Umriss</button><button id="bSpin">Drehen</button><button id="bReset">Zurücksetzen</button>
+    </div>
+    <div class="hint">Ziehen = drehen · Rechtsklick/Zwei Finger = verschieben · Mausrad = zoomen · Klick = auswählen · Doppelklick = Einzelteil ansehen</div>
+    <div class="legend" id="legend"><div><i style="background:#ff2a44"></i>ALOC / nicht wiederverwenden</div><div><i style="background:#2f86ff"></i>Gewindesicherung</div><div><i style="background:#f2b22a"></i>U-Mutter</div><div><i style="background:#4fb56f"></i>Ölen / Dichtmittel</div><div><i style="background:#cfd3d8"></i>Standard</div></div>
+    <div class="ctl">
+      <label for="ex">Explosion</label>
+      <input id="ex" type="range" min="0" max="100" value="0" aria-label="Explosionsgrad">
+      <div class="seg"><button id="mAll" class="on">Ganzes Motorrad</button><button id="mAsm">Baugruppe</button><button id="mPart">Einzelteil</button></div>
+    </div>
+    <div id="stepbar" hidden><button id="sPrev" aria-label="Vorheriger Schritt">◀</button><div class="sb"><small id="sMeta"></small><b id="sTitle"></b></div><button id="sNext" aria-label="Nächster Schritt">▶</button><button id="sBack" class="bk">Zum Motorrad</button></div>
+    <div id="partbar" hidden><button id="pPrev" aria-label="Vorheriges Teil">◀</button><div class="sb"><small id="pMeta"></small><b id="pTitle"></b></div><button id="pNext" aria-label="Nächstes Teil">▶</button><button id="pBack" class="bk">Zum Motorrad</button></div>
+    <div id="tip"></div>
+  </section>
+  <aside id="info">
+    <nav class="tabs"><button data-t="hb" class="on">Handbuch</button><button data-t="part">Bauteil</button><button data-t="torque">Drehmomente</button><button data-t="plan">Wartung</button><button data-t="data">Technische Daten</button></nav>
+    <div id="pane"></div>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+<script>setTimeout(()=>{const l=document.getElementById('load');if(l&&!window.__ok)l.textContent='Das 3D-Modell konnte nicht geladen werden. Bitte Seite neu laden – die Tabellen rechts funktionieren trotzdem, sobald das Skript lädt.'},15000)</script>
+</body>
+</html>
